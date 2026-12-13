@@ -6,15 +6,14 @@ class SizeConfig {
   static double? defaultSize;
   static Orientation? orientation;
 
-  void init(BuildContext context) {
-    screenWidth = MediaQuery.of(context).size.width;
-    screenHeight = MediaQuery.of(context).size.height;
-    orientation = MediaQuery.of(context).orientation;
+  static void init(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    screenWidth = mq.size.width;
+    screenHeight = mq.size.height;
+    orientation = mq.orientation;
 
     defaultSize = orientation == Orientation.landscape
         ? screenHeight! * 0.024
         : screenWidth! * 0.024;
-
-    print('this is the default size $defaultSize');
   }
 }

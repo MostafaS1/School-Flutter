@@ -16,7 +16,7 @@ class HomeHeader extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.all(15),
       child: SizedBox(
-        height: 50,
+        height: SizeConfig.defaultSize! *5,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -30,15 +30,13 @@ class HomeHeader extends StatelessWidget {
                 )
               ],
             ),
-            SizedBox(
-              width: 5,
-            ),
+            HorizintalSpace(.5),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text("Good morning,",style: TextStyle(color: Color(0xff6B6585),fontSize: 12,fontWeight: FontWeight.w600),),
-                Text(userName,style: TextStyle(color: Color(0xff2D2640),fontSize: 16,fontWeight: FontWeight.w600))
+                Text("Good morning,",style: TextStyle(color: Color(0xff6B6585),fontSize: SizeConfig.defaultSize! *1.2,fontWeight: FontWeight.w600),),
+                Text(userName,style: TextStyle(color: Color(0xff2D2640),fontSize: SizeConfig.defaultSize! *1.6,fontWeight: FontWeight.w600))
               ],
             ),
             Spacer(flex: 1,),
@@ -46,10 +44,10 @@ class HomeHeader extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 CircleAvatar(
-                  radius: 22,
+                  radius: SizeConfig.defaultSize! *2.2,
                   backgroundColor: Color(0xffE8E0D6),
                   child: CircleAvatar(
-                    radius: 20,
+                    radius: SizeConfig.defaultSize! *2.0,
                     backgroundColor: Colors.white,
                     child: IconButton(
                         onPressed: (){
