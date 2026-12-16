@@ -6,7 +6,7 @@ class SizeConfig {
   static double? defaultSize;
   static Orientation? orientation;
 
-  void init(BuildContext context) {
+  static void init(BuildContext context) {
     screenWidth = MediaQuery.of(context).size.width;
     screenHeight = MediaQuery.of(context).size.height;
     orientation = MediaQuery.of(context).orientation;
