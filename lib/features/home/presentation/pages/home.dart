@@ -11,6 +11,7 @@ class Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // uploadTasks();
+    SizeConfig.init(context);
 
     return Scaffold(
       backgroundColor: Color(0xFFDEDEDE),

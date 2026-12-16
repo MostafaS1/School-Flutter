@@ -4,6 +4,8 @@ import 'package:flutter_school_app/features/home/presentation/pages/main_page.da
 import 'package:flutter_school_app/features/on_boarding/presentation/on_boarding.dart';
 import 'package:get/get_navigation/src/root/get_material_app.dart';
 
+import 'features/home/presentation/pages/home.dart';
+
 void main() {
   runApp(const MyApp());
 }
