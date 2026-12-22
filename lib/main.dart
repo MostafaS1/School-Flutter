@@ -1,16 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_school_app/core/utlis/size_config.dart';
-import 'package:flutter_school_app/features/home/presentation/pages/main_page.dart';
-import 'package:flutter_school_app/features/on_boarding/presentation/on_boarding.dart';
-import 'package:get/get_navigation/src/root/get_material_app.dart';
 
-import 'features/home/presentation/pages/home.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_school_app/core/routes/app_routes.dart';
+import 'package:flutter_school_app/core/utlis/size_config.dart';
+import 'package:get/get.dart';
+import 'package:flutter_school_app/features/on_boarding/presentation/on_boarding.dart';
 
 void main() {
   runApp(const MyApp());
 }
-
-const Color primaryColor = Color(0xFF49336F);
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -18,9 +15,10 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     SizeConfig.init(context);
-    return const GetMaterialApp(
+    return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      home: OnBoarding(),
+      initialRoute: AppRoutes.onBoarding,
+      getPages: AppRoutes.routes,
     );
   }
 }

@@ -1,5 +1,10 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:flutter_school_app/core/routes/app_routes.dart';
+import 'package:flutter_school_app/features/home/data/repositories/home_repository.dart';
 
 class ScannerPage extends StatefulWidget {
   const ScannerPage({super.key});
@@ -10,38 +15,69 @@ class ScannerPage extends StatefulWidget {
 
 class _ScannerPageState extends State<ScannerPage> {
   final MobileScannerController controller = MobileScannerController();
+  final HomeRepository _repo = HomeRepository();
+  final ImagePicker _picker = ImagePicker();
 
   bool isScanned = false;
-  bool isCapturing = false;
 
-  void onDetect(BarcodeCapture capture) async {
-    if (!isCapturing || isScanned) return;
+  // الكاميرا لقت باركود (أوتوماتيك)
+  void onDetect(BarcodeCapture capture) {
+    if (isScanned) return;
 
     for (final barcode in capture.barcodes) {
       final String? code = barcode.rawValue;
-
       if (code != null) {
-        setState(() {
-          isScanned = true;
-          isCapturing = false;
-        });
-
-        debugPrint("======================");
-        debugPrint("QR CODE: $code");
-        debugPrint("======================");
-
-        await controller.stop();
+        _handleCode(code);
         break;
       }
     }
   }
 
-  Future<void> startNewScan() async {
-    setState(() {
-      isScanned = false;
-      isCapturing = false;
-    });
+  // نفس الدالة بتستخدمها الكاميرا والمعرض
+  Future<void> _handleCode(String code) async {
+    if (isScanned) return;
+    setState(() => isScanned = true);
 
+    debugPrint('BARCODE: $code');
+    await controller.stop();
+    await _searchProduct(code);
+  }
+
+  Future<void> _searchProduct(String code) async {
+    try {
+      final product = await _repo.getProduct(code);
+      Get.snackbar('Found', product.name ?? product.barcode);
+      Get.offAllNamed(AppRoutes.home);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        Get.snackbar('Not found', 'No product with this barcode');
+      } else {
+        Get.snackbar('Error', 'Something went wrong');
+      }
+      await startNewScan();
+    }
+  }
+
+  // اختيار صورة من المعرض
+  Future<void> pickFromGallery() async {
+    if (isScanned) return;
+
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image == null) return; // لغى الاختيار
+
+    final capture = await controller.analyzeImage(image.path);
+    final barcodes = capture?.barcodes ?? [];
+
+    if (barcodes.isEmpty || barcodes.first.rawValue == null) {
+      Get.snackbar('No barcode', 'Could not find a barcode in this image');
+      return;
+    }
+
+    await _handleCode(barcodes.first.rawValue!);
+  }
+
+  Future<void> startNewScan() async {
+    setState(() => isScanned = false);
     await controller.start();
   }
 
@@ -66,7 +102,7 @@ class _ScannerPageState extends State<ScannerPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => Get.offAllNamed(AppRoutes.home),
                     icon: const Icon(Icons.close, color: Colors.black),
                     style: IconButton.styleFrom(backgroundColor: Colors.white),
                   ),
@@ -80,7 +116,7 @@ class _ScannerPageState extends State<ScannerPage> {
                       borderRadius: BorderRadius.circular(30),
                     ),
                     child: const Text(
-                      "Point your camera at the QR code",
+                      "Point your camera at the barcode",
                       style: TextStyle(fontSize: 12),
                     ),
                   ),
@@ -109,16 +145,10 @@ class _ScannerPageState extends State<ScannerPage> {
             child: Column(
               children: [
                 Text(
-                  isScanned
-                      ? "QR Code scanned successfully"
-                      : isCapturing
-                      ? "Scanning..."
-                      : "Hold steady inside the frame",
+                  isScanned ? "Searching..." : "Hold steady inside the frame",
                   style: const TextStyle(color: Colors.white, fontSize: 12),
                 ),
-
                 const SizedBox(height: 30),
-
                 Container(
                   height: 75,
                   decoration: BoxDecoration(
@@ -129,21 +159,11 @@ class _ScannerPageState extends State<ScannerPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       IconButton(
-                        onPressed: () {
-                          controller.toggleTorch();
-                        },
+                        onPressed: () => controller.toggleTorch(),
                         icon: const Icon(Icons.flash_on, color: Colors.black),
                       ),
                       GestureDetector(
-                        onTap: () {
-                          if (isScanned || isCapturing) return;
-
-                          setState(() {
-                            isCapturing = true;
-                          });
-
-                          debugPrint("Waiting for QR Code...");
-                        },
+                        onTap: startNewScan, // مسح من جديد
                         child: Container(
                           width: 55,
                           height: 55,
@@ -162,9 +182,9 @@ class _ScannerPageState extends State<ScannerPage> {
                         ),
                       ),
                       IconButton(
-                        onPressed: startNewScan,
+                        onPressed: pickFromGallery,
                         icon: const Icon(
-                          Icons.qr_code_scanner,
+                          Icons.photo_library_outlined,
                           color: Colors.black,
                         ),
                       ),
@@ -187,23 +207,19 @@ class _ScannerPageState extends State<ScannerPage> {
         height: 35,
         decoration: BoxDecoration(
           border: Border(
-            top:
-            alignment == Alignment.topLeft ||
+            top: alignment == Alignment.topLeft ||
                 alignment == Alignment.topRight
                 ? const BorderSide(color: Color(0xFF44396B), width: 3)
                 : BorderSide.none,
-            bottom:
-            alignment == Alignment.bottomLeft ||
+            bottom: alignment == Alignment.bottomLeft ||
                 alignment == Alignment.bottomRight
                 ? const BorderSide(color: Color(0xFF44396B), width: 3)
                 : BorderSide.none,
-            left:
-            alignment == Alignment.topLeft ||
+            left: alignment == Alignment.topLeft ||
                 alignment == Alignment.bottomLeft
                 ? const BorderSide(color: Color(0xFF44396B), width: 3)
                 : BorderSide.none,
-            right:
-            alignment == Alignment.topRight ||
+            right: alignment == Alignment.topRight ||
                 alignment == Alignment.bottomRight
                 ? const BorderSide(color: Color(0xFF44396B), width: 3)
                 : BorderSide.none,

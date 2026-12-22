@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_school_app/core/constan.dart';
+import 'package:flutter_school_app/core/routes/app_routes.dart';
 import 'package:flutter_school_app/core/widgets/custom_buttons.dart';
+import 'package:flutter_school_app/features/auth/presentation/pages/welcome_screen.dart';
 import 'package:flutter_school_app/features/home/presentation/pages/home.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
@@ -35,10 +37,7 @@ class _OnBoardingBodyState extends State<OnBoardingBody> {
         curve: Curves.easeInOut,
       );
     } else {
-      Get.off(
-            () => Home(),
-        transition: Transition.fade,
-      );
+      Get.offNamed(AppRoutes.welcomeScreen);
     }
   }
 
@@ -71,10 +70,7 @@ class _OnBoardingBodyState extends State<OnBoardingBody> {
           right: SizeConfig.defaultSize! * 2.9,
           child: TextButton(
             onPressed: () {
-              Get.to(
-                () => Home() /*Home()*/,
-                transition: Transition.fade,
-              );
+              Get.offNamed(AppRoutes.welcomeScreen);
             },
             child: Text(
               'Skip',
